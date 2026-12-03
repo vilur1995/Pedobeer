@@ -84,7 +84,7 @@ nav a[aria-current] { color: var(--ink); background: var(--soft-pink); }
 [data-mood="sleeping"] { --mood-color: var(--lavender); --sprite-w: 178px; --sprite-h: 81px; --shadow-w: 174px; }
 [data-mood="bored"] { --mood-color: var(--blue); --sprite-w: 110px; --sprite-h: 138px; }
 [data-mood="sick"] { --mood-color: var(--soft-pink); --sprite-w: 101px; --sprite-h: 137px; }
-[data-mood="joy"] { --mood-color: var(--mint); --sprite-w: 101px; --sprite-h: 146px; --sprite-bottom: 38px; --shadow-w: 72px; }
+[data-mood="joy"] { --mood-color: var(--mint); --sprite-w: 104px; --sprite-h: 132px; --shadow-w: 78px; }
 .home { text-align: center; }
 .pet-meta { color: var(--lcd-ink); font-size: 12px; font-weight: 800; line-height: 18px; }
 .home .scene { margin-top: 3px; }
@@ -138,6 +138,20 @@ h2 { font-size: 18px; }
   animation: contented-bear 3.4s ease-in-out infinite;
 }
 #home-scene[data-mood="ok"] .scene-shadow { animation: contented-shadow 3.4s ease-in-out infinite; }
+#home-scene[data-mood="joy"] .bear {
+  transform-origin: center bottom;
+  animation: joy-bounce 3.65s ease-in-out infinite;
+}
+#home-scene[data-mood="joy"] .scene-shadow { animation: joy-shadow 3.65s ease-in-out infinite; }
+#home-scene[data-mood="joy"] .scene-mark { visibility: hidden; }
+.joy-confetti { display: none; position: absolute; inset: 14px 14% 30px; z-index: 1; pointer-events: none; }
+#home-scene[data-mood="joy"] .joy-confetti { display: block; }
+.joy-confetti i { position: absolute; animation: joy-sparks 3.65s ease-out infinite; }
+.joy-confetti i::before { color: var(--spark-color); }
+.joy-confetti i:nth-child(1) { left: 14%; top: 39%; --spark-color: #b31f5d; --spark-x: -12px; --spark-y: -21px; }
+.joy-confetti i:nth-child(2) { right: 12%; top: 29%; --spark-color: #b31f5d; --spark-x: 15px; --spark-y: -23px; animation-delay: .08s; }
+.joy-confetti i:nth-child(3) { left: 5%; top: 16%; --spark-color: #835424; --spark-x: -10px; --spark-y: -13px; animation-delay: .16s; }
+.joy-confetti i:nth-child(4) { right: 4%; top: 51%; --spark-color: #267395; --spark-x: 11px; --spark-y: -24px; animation-delay: .12s; }
 .bear.react { animation: hop .27s ease; }
 [data-mood="eating"] .bear { animation: chew .35s ease-in-out infinite; }
 .pet-hand, .pet-heart, .syrup-spoon, .healing-plus, .play-ball, .play-gain { display: none; position: absolute; pointer-events: none; }
@@ -214,6 +228,28 @@ h2 { font-size: 18px; }
   0%, 53%, 76%, 100% { transform: translateX(-50%) scaleX(1); }
   63% { transform: translateX(-50%) scaleX(.86); }
 }
+@keyframes joy-bounce {
+  0%, 100% { transform: translateX(-50%); }
+  8% { transform: translateX(-50%) scale(1.05, .91); }
+  20% { transform: translate(calc(-50% - 7px), -30px) rotate(-12deg); }
+  31% { transform: translate(calc(-50% - 4px), 0) scale(1.07, .90); }
+  43% { transform: translate(calc(-50% + 8px), -39px) rotate(13deg); }
+  56% { transform: translate(calc(-50% + 4px), 0) scale(1.06, .91); }
+  66% { transform: translateX(-50%) rotate(-5deg); }
+  79% { transform: translateX(-50%) rotate(5deg); }
+  91% { transform: translateX(-50%) rotate(-2deg); }
+}
+@keyframes joy-shadow {
+  0%, 8%, 56%, 100% { transform: translateX(-50%) scaleX(1); }
+  20% { transform: translateX(calc(-50% - 7px)) scaleX(.70); }
+  31% { transform: translateX(calc(-50% - 4px)) scaleX(1); }
+  43% { transform: translateX(calc(-50% + 8px)) scaleX(.60); }
+}
+@keyframes joy-sparks {
+  0%, 11%, 30%, 34%, 62%, 100% { opacity: 0; transform: scale(.35); }
+  18%, 44% { opacity: 1; transform: scale(1); }
+  26%, 54% { opacity: .8; transform: translate(var(--spark-x), var(--spark-y)) scale(.8); }
+}
 @keyframes hop { 50% { transform: translate(-50%, -6px); } }
 @keyframes chew { 50% { transform: translate(-50%, 1px) scaleY(.985); } }
 @keyframes stroke-fur {
@@ -283,6 +319,7 @@ h2 { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #home-scene[data-mood="ok"] .bear:not(.react), #home-scene[data-mood="ok"] .scene-shadow,
+  #home-scene[data-mood="joy"] .bear, #home-scene[data-mood="joy"] .scene-shadow, #home-scene[data-mood="joy"] .joy-confetti i,
   .bear.react, .dance.play img, [data-mood="eating"] .bear, [data-mood="petting"] .bear,
   [data-mood="petting"] .pet-hand, [data-mood="petting"] .pet-heart,
   [data-mood="healing"] .bear, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
