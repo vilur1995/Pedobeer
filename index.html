@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#201727">
   <title>TAMA-90 · Медвежонок</title>
-  <link rel="stylesheet" href="style.css?v=wardrobe-2">
-  <script defer src="app.js?v=wardrobe-1"></script>
+  <link rel="stylesheet" href="style.css?v=flies-1">
+  <script defer src="app.js?v=flies-1"></script>
 </head>
 <body>
   <main class="device">
@@ -62,6 +62,8 @@
           <span class="coin-pop" id="coin-pop" aria-hidden="true">
             <i class="coin-icon"></i><i class="coin-icon"></i><b>+2</b>
           </span>
+          <button type="button" class="fly fly-left" id="fly-left" data-fly="left" aria-label="Прихлопнуть левую муху" hidden><span aria-hidden="true"></span></button>
+          <button type="button" class="fly fly-right" id="fly-right" data-fly="right" aria-label="Прихлопнуть правую муху" hidden><span aria-hidden="true"></span></button>
         </div>
         <h1 id="pet-title">Медвежонок</h1>
         <div class="status">
@@ -78,6 +80,7 @@
           <div><label for="joy-progress">До награды</label><span id="joy-seconds">30 сек.</span></div>
           <progress id="joy-progress" max="30" value="0"></progress>
         </div>
+        <p class="fly-alert" id="fly-alert" role="status" hidden></p>
         <p class="sr-only" id="action-feedback" aria-live="polite"></p>
       </section>
       <div class="keys" id="keys" hidden>

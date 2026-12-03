@@ -362,6 +362,31 @@ h2 { font-size: 18px; }
 [data-mood="sick"] .bear-figure, [data-mood="bored"] .bear-figure { --neck-y: 52%; --hat-y: 12%; --outfit-scale: .84; }
 [data-mood="eating"] .bear-figure, [data-mood="healing"] .bear-figure, [data-mood="petting"] .bear-figure, [data-mood="playing"] .bear-figure { --hat-y: 8%; --neck-y: 43%; --outfit-scale: .85; }
 [data-mood="joy"] .bear-figure { --hat-y: 10%; --neck-y: 41%; --outfit-scale: .85; }
+.fly {
+  position: absolute; z-index: 4; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: #f3ffca4d; cursor: crosshair;
+  animation: fly-drift 1.15s ease-in-out infinite alternate;
+}
+.fly-left { left: 3%; top: 24%; }
+.fly-right { right: 3%; top: 47%; animation-direction: alternate-reverse; animation-duration: 1.4s; }
+.fly:hover, .fly:focus-visible { background: #f3ffcacc; }
+.fly span {
+  position: absolute; inset: 9px; background: #2d3020;
+  clip-path: polygon(0 18%,32% 18%,32% 30%,42% 30%,42% 15%,58% 15%,58% 30%,68% 30%,68% 18%,100% 18%,100% 53%,72% 53%,72% 66%,62% 66%,62% 82%,38% 82%,38% 66%,28% 66%,28% 53%,0 53%);
+}
+.fly span::before, .fly span::after {
+  content: ''; position: absolute; top: 25%; width: 29%; height: 21%; background: #e9f4d0;
+  animation: fly-wings .15s steps(2) infinite;
+}
+.fly span::before { left: 6%; }
+.fly span::after { right: 6%; }
+@keyframes fly-drift { from { transform: translate(-2px, -7px); } to { transform: translate(7px, 6px); } }
+@keyframes fly-wings { 50% { transform: scaleY(.4); } }
+.fly-alert {
+  margin-top: 8px; padding: 5px 7px; border: 1px solid #99502f; border-radius: 6px;
+  color: #692f20; background: #ffe2ab; font-size: 13px; font-weight: 780; text-align: center;
+}
+.fly-alert[data-result="clear"] { color: #315325; background: var(--lcd-light); border-color: #698140; }
 @keyframes dance { from { transform: translateX(-12px) rotate(-8deg); } to { transform: translateX(12px) rotate(8deg); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 350px) {
@@ -381,7 +406,7 @@ h2 { font-size: 18px; }
   [data-mood="petting"] .pet-hand, [data-mood="petting"] .pet-heart,
   [data-mood="healing"] .bear-figure, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
   [data-mood="playing"] .bear-figure, [data-mood="playing"] .scene-shadow, [data-mood="playing"] .play-ball,
-  [data-mood="playing"] .play-gain, .coin-award .coin-pop > * { animation: none; }
+  [data-mood="playing"] .play-gain, .coin-award .coin-pop > *, .fly, .fly span::before, .fly span::after { animation: none; }
   [data-mood="petting"] .pet-hand { transform: translate(4px, 8px); }
   [data-mood="playing"] .play-ball { transform: translateY(var(--ball-catch)); }
   [data-mood="playing"] .play-gain { transform: translate(-50%, -14px); }

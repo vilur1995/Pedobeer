@@ -14,6 +14,9 @@ const sipMs = 1100;
 const playingMs = 2100;
 const joyRewardMs = 30000;
 const rewardCoins = 2;
+const firstFlyWaveMs = 18000;
+const flyDeadlineMs = 7000;
+const flyBite = 5;
 const wardrobe = {
   bandana: { name: 'Бандана', price: 4 },
   scarf: { name: 'Шарф', price: 8 },
@@ -48,6 +51,7 @@ const meters = [...get('stats').querySelectorAll('progress')];
 const careButtons = [...get('keys').querySelectorAll('button')];
 const sleepButton = careButtons.find(button => button.dataset.action === 'sleep');
 const wardrobeItems = [...get('wardrobe-items').querySelectorAll('button')];
+const flyButtons = new Map([['left', get('fly-left')], ['right', get('fly-right')]]);
 const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
 const spriteSources = Object.fromEntries(
   Object.values(moods).map(m => [m.sprite, 'assets/' + m.sprite + '.png'])
@@ -87,6 +91,11 @@ let lastJoyTick = null;
 let coinAnimationTimer;
 let selectedOutfit = state?.outfit ?? 'bandana';
 let previewing = true;
+let nextFlyIn = firstFlyWaveMs;
+let flyTimeLeft = 0;
+let lastFlyTick = null;
+let flyAlertTimer;
+const activeFlies = new Set();
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
@@ -120,6 +129,69 @@ function renderWallet() {
     get('coin-count').textContent = count;
     get('wallet').setAttribute('aria-label', 'Гардероб, монеты: ' + count);
   }
+}
+
+function flyNotice(message, result = '') {
+  const alert = get('fly-alert');
+  alert.hidden = false;
+  alert.dataset.result = result;
+  alert.textContent = message;
+  clearTimeout(flyAlertTimer);
+  if (result) flyAlertTimer = setTimeout(() => { alert.hidden = true; }, 3700);
+}
+
+function finishFlyWave() {
+  activeFlies.clear();
+  for (const button of flyButtons.values()) button.hidden = true;
+  nextFlyIn = 45000 + Math.floor(Math.random() * 15001);
+}
+
+function tickFlies(now) {
+  if (!state || document.hidden || get('home').hidden) {
+    lastFlyTick = null;
+    return;
+  }
+  const elapsed = lastFlyTick === null ? 0 : Math.max(0, now - lastFlyTick);
+  lastFlyTick = now;
+  if (!activeFlies.size) {
+    nextFlyIn -= elapsed;
+    if (nextFlyIn > 0) return;
+    flyTimeLeft = flyDeadlineMs;
+    for (const [id, button] of flyButtons) {
+      activeFlies.add(id);
+      button.hidden = false;
+    }
+    flyNotice('Мухи летят к Мишке! Прихлопни их.');
+    return;
+  }
+  flyTimeLeft -= elapsed;
+  if (flyTimeLeft > 0) return;
+  const missed = activeFlies.size;
+  const lost = missed * flyBite;
+  finishFlyWave();
+  const energyBefore = state.values[1];
+  state.values = state.values.map(value => clamp(value - lost));
+  if (state.sleepUpdatedAt !== null) state.sleepTarget -= energyBefore - state.values[1];
+  const message = (missed === 1 ? 'Муха укусила Мишку.' : 'Мухи укусили Мишку.') + ' −' + lost + ' ко всем шкалам.';
+  record(message);
+  save();
+  flyNotice(message, 'bite');
+  renderHome();
+}
+
+function swatFly(id) {
+  if (!state || document.hidden || get('home').hidden || !flyButtons.has(id)) return;
+  tickFlies(Date.now());
+  if (!activeFlies.delete(id)) return;
+  flyButtons.get(id).hidden = true;
+  if (activeFlies.size) {
+    flyNotice('Осталась одна муха!');
+    return;
+  }
+  finishFlyWave();
+  record('Все мухи прогнаны.');
+  save();
+  flyNotice('Все мухи прогнаны!', 'clear');
 }
 
 function awardCoins(now) {
@@ -272,6 +344,8 @@ function route() {
   get('welcome').hidden = get('step').hidden = !!state;
   get('nav').hidden = get('wallet').hidden = !state;
   get('home').hidden = get('keys').hidden = screen !== 'home';
+  if (screen !== 'home' || document.hidden) lastFlyTick = null;
+  else if (lastFlyTick === null) lastFlyTick = Date.now();
   get('journal').hidden = screen !== 'journal';
   get('wardrobe').hidden = screen !== 'wardrobe';
   for (const id of ['home','journal','wardrobe']) {
@@ -370,6 +444,11 @@ function startSleep() {
 }
 
 document.addEventListener('click', event => {
+  const fly = event.target.closest('[data-fly]')?.dataset.fly;
+  if (fly) {
+    swatFly(fly);
+    return;
+  }
   const preview = event.target.closest('[data-preview]')?.dataset.preview;
   if (state && location.hash === '#wardrobe' && Object.hasOwn(wardrobe,preview)) {
     selectedOutfit = preview;
@@ -429,6 +508,7 @@ document.addEventListener('click', event => {
 
 function tick(now = Date.now()) {
   if (!state) return;
+  tickFlies(now);
   trackJoy(now);
   if (state.sleepUpdatedAt !== null) {
     if (now < state.sleepUpdatedAt) {
@@ -467,6 +547,7 @@ function tick(now = Date.now()) {
 window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => {
   lastJoyTick = null;
+  lastFlyTick = document.hidden || get('home').hidden ? null : Date.now();
   trackJoy();
 });
 window.addEventListener('storage', event => {
