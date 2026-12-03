@@ -133,6 +133,11 @@ h2 { font-size: 18px; }
 .dance { margin: 0 0 12px; text-align: center; color: var(--lcd-ink); font-size: 14px; }
 .dance img { height: 100px; image-rendering: pixelated; }
 .dance.play img { animation: dance .42s ease-in-out 4 alternate; }
+#home-scene[data-mood="ok"] .bear:not(.react) {
+  transform-origin: center bottom;
+  animation: contented-bear 3.4s ease-in-out infinite;
+}
+#home-scene[data-mood="ok"] .scene-shadow { animation: contented-shadow 3.4s ease-in-out infinite; }
 .bear.react { animation: hop .27s ease; }
 [data-mood="eating"] .bear { animation: chew .35s ease-in-out infinite; }
 .pet-hand, .pet-heart, .syrup-spoon, .healing-plus, .play-ball, .play-gain { display: none; position: absolute; pointer-events: none; }
@@ -196,6 +201,18 @@ h2 { font-size: 18px; }
   display: block; z-index: 2; top: 53px; left: 50%; width: max-content;
   padding: 3px 7px; border: 1px solid #41626c; border-radius: 6px; background: #e6f8ff;
   color: #254356; font-size: 13px; font-weight: 850; animation: play-points 2.1s ease-out both;
+}
+@keyframes contented-bear {
+  0%, 100% { transform: translateX(-50%); }
+  18% { transform: translateX(-50%) rotate(-3deg); }
+  38% { transform: translateX(-50%) rotate(3deg); }
+  53%, 76% { transform: translateX(-50%) scaleY(.975); }
+  63% { transform: translate(-50%, -8px) rotate(2deg); }
+  89% { transform: translateX(-50%) rotate(-2deg); }
+}
+@keyframes contented-shadow {
+  0%, 53%, 76%, 100% { transform: translateX(-50%) scaleX(1); }
+  63% { transform: translateX(-50%) scaleX(.86); }
 }
 @keyframes hop { 50% { transform: translate(-50%, -6px); } }
 @keyframes chew { 50% { transform: translate(-50%, 1px) scaleY(.985); } }
@@ -265,6 +282,7 @@ h2 { font-size: 18px; }
   .scene { zoom: .81; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #home-scene[data-mood="ok"] .bear:not(.react), #home-scene[data-mood="ok"] .scene-shadow,
   .bear.react, .dance.play img, [data-mood="eating"] .bear, [data-mood="petting"] .bear,
   [data-mood="petting"] .pet-hand, [data-mood="petting"] .pet-heart,
   [data-mood="healing"] .bear, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
