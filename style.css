@@ -347,7 +347,7 @@ h2 { font-size: 18px; }
 .wardrobe-item small { color: var(--lcd-ink); font-size: 10px; }
 .buy-key { width: 100%; }
 .outfit, .outfit-swatch { display: none; width: 42px; height: 26px; pointer-events: none; }
-.outfit[data-outfit]:not([data-outfit=""]) { display: block; position: absolute; left: var(--neck-x, 51%); top: var(--neck-y, 45%); transform: translate(-50%, -50%) rotate(var(--outfit-angle, 0deg)) scale(var(--outfit-scale, 1)); }
+.outfit[data-outfit]:where(:not([data-outfit=""])) { display: block; position: absolute; left: var(--neck-x, 51%); top: var(--neck-y, 45%); transform: translate(-50%, -50%) rotate(var(--outfit-angle, 0deg)) scale(var(--outfit-scale, 1)); }
 .outfit[data-outfit="hat"] { left: var(--hat-x, 52%); top: var(--hat-y, 9%); }
 .outfit-swatch { display: block; position: relative; }
 :is(.outfit,.outfit-swatch)::before, :is(.outfit,.outfit-swatch)::after { content: ''; position: absolute; }
