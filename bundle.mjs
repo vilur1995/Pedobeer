@@ -20,7 +20,7 @@ const embedded = 'const inlineSprites = ' + JSON.stringify(sprites) + ';\n';
 js = js.replace('const spriteSources = ', embedded + 'const spriteSources = ')
   .replace("'assets/' + m.sprite + '.png'", 'inlineSprites[m.sprite]');
 html = html.replace(/<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">/, '<style>\n' + css + '</style>')
-  .replace('<script defer src="app.js"></script>', '')
+  .replace(/<script defer src="app\.js(?:\?[^"]*)?"><\/script>/, '')
   .replace('</body>', '<script>\n' + js + '</script>\n</body>');
 const output = new URL('./dist/', import.meta.url);
 await mkdir(output, { recursive: true });

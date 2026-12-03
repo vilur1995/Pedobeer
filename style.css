@@ -34,10 +34,10 @@ button, input { font: inherit; }
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) 0 max(43px, env(safe-area-inset-bottom));
 }
-.topbar { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 17px 10px 24px; }
+.topbar { min-height: 38px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; margin: 0 13px 10px; }
 .brand { font-size: 23px; font-weight: 800; letter-spacing: -.035em; white-space: nowrap; }
 .step { color: var(--soft-pink); font-size: 12px; font-weight: 800; }
-nav { display: flex; gap: 2px; padding: 3px; border: 1px solid #745a72; background: var(--frame); border-radius: 12px; }
+nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2px; padding: 3px; border: 1px solid #745a72; background: var(--frame); border-radius: 12px; }
 nav a { display: grid; place-items: center; min-height: 30px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 750; }
 nav a[aria-current] { color: var(--ink); background: var(--soft-pink); }
 .shell {
@@ -61,10 +61,11 @@ nav a[aria-current] { color: var(--ink); background: var(--soft-pink); }
   --shadow-w: 103px;
   position: relative; height: 184px; width: min(100%, 274px); margin-inline: auto;
 }
-.scene-shadow, .bear { position: absolute; left: 50%; transform: translateX(-50%); }
+.scene-shadow, .bear-figure { position: absolute; left: 50%; transform: translateX(-50%); }
 .scene-backdrop { position: absolute; inset: 0; background: center/100% 100% no-repeat url("assets/forest.png"); }
 .scene-shadow { bottom: calc(var(--grass-baseline) - 5px); width: var(--shadow-w); height: 10px; background: center/100% 100% no-repeat url("assets/shadow.svg"); }
-.bear { width: var(--sprite-w); height: var(--sprite-h); bottom: var(--sprite-bottom); object-fit: contain; image-rendering: pixelated; }
+.bear-figure { width: var(--sprite-w); height: var(--sprite-h); bottom: var(--sprite-bottom); }
+.bear { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .scene-mark { position: absolute; top: 25px; left: min(70%, calc(100% - 41px)); display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid var(--lcd-ink); border-radius: 11px; background: var(--mood-color, var(--lcd-light)); color: var(--lcd-ink); }
 .pixel-icon { position: relative; display: block; width: 21px; height: 21px; }
 .pixel-icon::before { content: ''; position: absolute; width: 3px; height: 3px; top: 2px; left: 2px; color: var(--lcd-ink); }
@@ -131,14 +132,15 @@ h2 { font-size: 18px; }
 .events li { display: grid; grid-template-columns: 43px 1fr; gap: 6px; padding: 8px 0; border-bottom: 1px solid #a2b667; font-size: 13px; overflow-wrap: anywhere; }
 .events time { color: var(--lcd-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .dance { margin: 0 0 12px; text-align: center; color: var(--lcd-ink); font-size: 14px; }
-.dance img { height: 100px; image-rendering: pixelated; }
-.dance.play img { animation: dance .42s ease-in-out 4 alternate; }
-#home-scene[data-mood="ok"] .bear:not(.react) {
+.dance-figure { position: relative; width: 80px; height: 100px; margin: 0 auto; --hat-y: 10%; --neck-y: 41%; --outfit-scale: .75; }
+.dance-figure img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.dance.play .dance-figure { animation: dance .42s ease-in-out 4 alternate; }
+#home-scene[data-mood="ok"] .bear-figure:not(.react) {
   transform-origin: center bottom;
   animation: contented-bear 3.4s ease-in-out infinite;
 }
 #home-scene[data-mood="ok"] .scene-shadow { animation: contented-shadow 3.4s ease-in-out infinite; }
-#home-scene[data-mood="joy"] .bear {
+#home-scene[data-mood="joy"] .bear-figure {
   transform-origin: center bottom;
   animation: joy-bounce 3.65s ease-in-out infinite;
 }
@@ -152,11 +154,11 @@ h2 { font-size: 18px; }
 .joy-confetti i:nth-child(2) { right: 12%; top: 29%; --spark-color: #b31f5d; --spark-x: 15px; --spark-y: -23px; animation-delay: .08s; }
 .joy-confetti i:nth-child(3) { left: 5%; top: 16%; --spark-color: #835424; --spark-x: -10px; --spark-y: -13px; animation-delay: .16s; }
 .joy-confetti i:nth-child(4) { right: 4%; top: 51%; --spark-color: #267395; --spark-x: 11px; --spark-y: -24px; animation-delay: .12s; }
-.bear.react { animation: hop .27s ease; }
-[data-mood="eating"] .bear { animation: chew .35s ease-in-out infinite; }
+.bear-figure.react { animation: hop .27s ease; }
+[data-mood="eating"] .bear-figure { animation: chew .35s ease-in-out infinite; }
 .pet-hand, .pet-heart, .syrup-spoon, .healing-plus, .play-ball, .play-gain { display: none; position: absolute; pointer-events: none; }
 [data-mood="petting"] .scene-mark, [data-mood="healing"] .scene-mark, [data-mood="playing"] .scene-mark { visibility: hidden; }
-[data-mood="petting"] .bear { transform-origin: 50% 95%; animation: lean-in 1.65s ease-in-out both; }
+[data-mood="petting"] .bear-figure { transform-origin: 50% 95%; animation: lean-in 1.65s ease-in-out both; }
 [data-mood="petting"] .pet-hand {
   --paw-shape: polygon(0 43%,10% 43%,10% 29%,20% 29%,20% 14%,40% 14%,40% 0,67% 0,67% 14%,79% 14%,79% 29%,100% 29%,100% 76%,79% 76%,79% 90%,55% 90%,55% 100%,24% 100%,24% 90%,12% 90%,12% 76%,0 76%);
   display: block; z-index: 1; left: calc(50% - 1px); top: 11px; width: 48px; height: 28px;
@@ -167,7 +169,7 @@ h2 { font-size: 18px; }
 [data-mood="petting"] .pet-heart { display: block; z-index: 2; left: calc(50% - 49px); top: 38px; animation: care-symbol 1.65s ease-out both; }
 .pet-heart::before { color: #b31f5d; }
 .scene[data-mood="healing"] { overflow: hidden; }
-[data-mood="healing"] .bear { transform-origin: 50% 95%; animation: sip 1.85s ease-in-out both; }
+[data-mood="healing"] .bear-figure { transform-origin: 50% 95%; animation: sip 1.85s ease-in-out both; }
 [data-mood="healing"] .syrup-spoon {
   --wood-outline: #4a2b16;
   --spoon-bowl: polygon(0 33%, 9% 33%, 9% 17%, 25% 17%, 25% 0, 72% 0, 72% 12%, 88% 12%, 88% 29%, 100% 29%, 100% 71%, 88% 71%, 88% 88%, 72% 88%, 72% 100%, 25% 100%, 25% 83%, 9% 83%, 9% 67%, 0 67%);
@@ -197,7 +199,7 @@ h2 { font-size: 18px; }
 [data-mood="healing"] .healing-plus { display: block; z-index: 2; left: calc(50% - 49px); top: 40px; animation: care-symbol 1.85s ease-out both; }
 .healing-plus::before { color: #378642; }
 .scene[data-mood="playing"] { --ball-catch: 96px; overflow: hidden; }
-[data-mood="playing"] .bear { transform-origin: center bottom; animation: catch-and-hop 2.1s ease-in-out both; }
+[data-mood="playing"] .bear-figure { transform-origin: center bottom; animation: catch-and-hop 2.1s ease-in-out both; }
 [data-mood="playing"] .scene-shadow { animation: jump-shadow 2.1s ease-in-out both; }
 [data-mood="playing"] .play-ball {
   --ball-shape: polygon(0 29%, 14% 29%, 14% 14%, 29% 14%, 29% 0, 71% 0, 71% 14%, 86% 14%, 86% 29%, 100% 29%, 100% 71%, 86% 71%, 86% 86%, 71% 86%, 71% 100%, 29% 100%, 29% 86%, 14% 86%, 14% 71%, 0 71%);
@@ -306,6 +308,60 @@ h2 { font-size: 18px; }
   93% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -24px); }
 }
+.wallet { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #81615e; border-radius: 9px; background: var(--frame); color: var(--yellow); font-size: 15px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.coin-icon {
+  display: inline-block; flex: none; width: 18px; height: 18px;
+  clip-path: polygon(0 28%, 14% 28%, 14% 14%, 28% 14%, 28% 0, 72% 0, 72% 14%, 86% 14%, 86% 28%, 100% 28%, 100% 72%, 86% 72%, 86% 86%, 72% 86%, 72% 100%, 28% 100%, 28% 86%, 14% 86%, 14% 72%, 0 72%);
+  background: linear-gradient(90deg, #be7529 0 20%, #ffe497 20% 39%, #f5ac43 39% 81%, #b97027 81%);
+  box-shadow: inset 0 2px #fbdb7a, inset 0 -3px #8e5422;
+}
+.joy-goal { margin-top: 8px; padding: 5px 7px 6px; border-radius: 6px; color: var(--lcd-ink); background: var(--lcd-light); }
+.joy-goal div { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12px; font-weight: 750; }
+.joy-goal progress { display: block; height: 7px; color: #d3992f; }
+.coin-pop { display: none; position: absolute; inset: 0; z-index: 3; color: #73401b; pointer-events: none; }
+.coin-award .coin-pop { display: block; }
+#home-scene.coin-award[data-mood="joy"] .bear-figure { animation: reward-jump 1.3s ease-in-out both; }
+.coin-pop > * { position: absolute; left: 52%; top: 72%; animation: coins-up 1.15s ease-out both; }
+.coin-pop > :first-child { --coin-x: -51px; }
+.coin-pop > :nth-child(2) { --coin-x: 52px; animation-delay: .11s; }
+.coin-pop b { --coin-x: 68px; top: 35%; padding: 2px 6px; border: 1px solid #895d2b; border-radius: 5px; background: var(--yellow); }
+@keyframes coins-up {
+  0% { opacity: 0; transform: translateY(8px) scale(.6); }
+  24% { opacity: 1; }
+  72% { opacity: 1; transform: translate(var(--coin-x), -47px); }
+  100% { opacity: 0; transform: translate(var(--coin-x), -62px) scale(.85); }
+}
+@keyframes reward-jump {
+  0%, 75%, 100% { transform: translateX(-50%); }
+  13%, 64% { transform: translateX(-50%) scale(1.09, .90); }
+  37% { transform: translate(-50%, -40px) rotate(9deg); }
+}
+.wardrobe h1 { margin: 3px 0 6px; font-size: clamp(29px, 9.5vw, 37px); letter-spacing: -.04em; }
+.wardrobe-intro, .wardrobe-note { color: var(--lcd-ink); font-size: 13px; line-height: 1.35; }
+.wardrobe-note { min-height: 19px; margin-top: 10px; text-align: center; }
+.fitting-scene { margin-top: 4px; }
+.fitting-tag { position: absolute; right: 3px; top: 17px; padding: 4px 6px; border: 1px solid var(--lcd-ink); border-radius: 5px; color: var(--lcd-ink); background: var(--lcd-light); font-size: 10px; font-weight: 850; }
+.wardrobe-items { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin: 10px 0; }
+.wardrobe-item { display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 74px; padding: 4px 2px; border: 1px solid var(--lcd-ink); border-radius: 8px; background: #e8f4ad; color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
+.wardrobe-item[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--lcd-light); }
+.wardrobe-item small { color: var(--lcd-ink); font-size: 10px; }
+.buy-key { width: 100%; }
+.outfit, .outfit-swatch { display: none; width: 42px; height: 26px; pointer-events: none; }
+.outfit[data-outfit]:not([data-outfit=""]) { display: block; position: absolute; left: var(--neck-x, 51%); top: var(--neck-y, 45%); transform: translate(-50%, -50%) rotate(var(--outfit-angle, 0deg)) scale(var(--outfit-scale, 1)); }
+.outfit[data-outfit="hat"] { left: var(--hat-x, 52%); top: var(--hat-y, 9%); }
+.outfit-swatch { display: block; position: relative; }
+:is(.outfit,.outfit-swatch)::before, :is(.outfit,.outfit-swatch)::after { content: ''; position: absolute; }
+[data-outfit="bandana"]::before { inset: 0; background: #682b2b; clip-path: polygon(0 21%,13% 21%,13% 30%,72% 30%,72% 21%,100% 21%,100% 38%,91% 38%,91% 52%,74% 52%,74% 67%,60% 67%,60% 80%,46% 80%,46% 95%,31% 95%,31% 80%,22% 80%,22% 62%,10% 62%,10% 46%,0 46%); }
+[data-outfit="bandana"]::after { inset: 4px 3px 4px; background: repeating-linear-gradient(130deg,#ef5850 0 6px,#f78263 6px 8px,#ef5850 8px 13px); clip-path: polygon(0 15%,82% 15%,82% 5%,100% 5%,100% 29%,81% 29%,81% 48%,64% 48%,64% 68%,48% 68%,48% 100%,34% 100%,34% 72%,23% 72%,23% 49%,10% 49%,10% 29%,0 29%); }
+[data-outfit="scarf"]::before { inset: 1px 0 -5px; background: #563272; clip-path: polygon(0 16%,82% 16%,82% 5%,100% 5%,100% 50%,83% 50%,83% 100%,49% 100%,49% 56%,0 56%); }
+[data-outfit="scarf"]::after { inset: 4px 3px -2px; background: repeating-linear-gradient(90deg,#ac72d5 0 5px,#dfacee 5px 9px); clip-path: polygon(0 11%,87% 11%,87% 0,100% 0,100% 46%,83% 46%,83% 100%,51% 100%,51% 50%,0 50%); }
+[data-outfit="hat"]::before { inset: 1px 0 4px; background: #60431e; clip-path: polygon(0 66%,10% 66%,10% 48%,19% 48%,19% 20%,29% 20%,29% 0,74% 0,74% 20%,84% 20%,84% 48%,91% 48%,91% 66%,100% 66%,100% 100%,0 100%); }
+[data-outfit="hat"]::after { inset: 4px 3px 7px; background: linear-gradient(#ffe49b 0 49%,#d78e4c 49% 68%,#f6c875 68%); clip-path: polygon(0 70%,13% 70%,13% 48%,24% 48%,24% 20%,35% 20%,35% 0,69% 0,69% 20%,79% 20%,79% 48%,89% 48%,89% 70%,100% 70%,100% 100%,0 100%); }
+[data-mood="sleeping"] .bear-figure { --hat-x: 26%; --hat-y: 26%; --neck-x: 39%; --neck-y: 72%; --outfit-angle: -12deg; --outfit-scale: .88; }
+[data-mood="hungry"] .bear-figure, [data-mood="sleepy"] .bear-figure { --neck-y: 45%; --hat-y: 9%; --outfit-scale: .83; }
+[data-mood="sick"] .bear-figure, [data-mood="bored"] .bear-figure { --neck-y: 52%; --hat-y: 12%; --outfit-scale: .84; }
+[data-mood="eating"] .bear-figure, [data-mood="healing"] .bear-figure, [data-mood="petting"] .bear-figure, [data-mood="playing"] .bear-figure { --hat-y: 8%; --neck-y: 43%; --outfit-scale: .85; }
+[data-mood="joy"] .bear-figure { --hat-y: 10%; --neck-y: 41%; --outfit-scale: .85; }
 @keyframes dance { from { transform: translateX(-12px) rotate(-8deg); } to { transform: translateX(12px) rotate(8deg); } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 350px) {
@@ -318,13 +374,14 @@ h2 { font-size: 18px; }
   .scene { zoom: .81; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #home-scene[data-mood="ok"] .bear:not(.react), #home-scene[data-mood="ok"] .scene-shadow,
-  #home-scene[data-mood="joy"] .bear, #home-scene[data-mood="joy"] .scene-shadow, #home-scene[data-mood="joy"] .joy-confetti i,
-  .bear.react, .dance.play img, [data-mood="eating"] .bear, [data-mood="petting"] .bear,
+  #home-scene[data-mood="ok"] .bear-figure:not(.react), #home-scene[data-mood="ok"] .scene-shadow,
+  #home-scene[data-mood="joy"] .bear-figure, #home-scene.coin-award[data-mood="joy"] .bear-figure,
+  #home-scene[data-mood="joy"] .scene-shadow, #home-scene[data-mood="joy"] .joy-confetti i,
+  .bear-figure.react, .dance.play .dance-figure, [data-mood="eating"] .bear-figure, [data-mood="petting"] .bear-figure,
   [data-mood="petting"] .pet-hand, [data-mood="petting"] .pet-heart,
-  [data-mood="healing"] .bear, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
-  [data-mood="playing"] .bear, [data-mood="playing"] .scene-shadow, [data-mood="playing"] .play-ball,
-  [data-mood="playing"] .play-gain { animation: none; }
+  [data-mood="healing"] .bear-figure, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
+  [data-mood="playing"] .bear-figure, [data-mood="playing"] .scene-shadow, [data-mood="playing"] .play-ball,
+  [data-mood="playing"] .play-gain, .coin-award .coin-pop > * { animation: none; }
   [data-mood="petting"] .pet-hand { transform: translate(4px, 8px); }
   [data-mood="playing"] .play-ball { transform: translateY(var(--ball-catch)); }
   [data-mood="playing"] .play-gain { transform: translate(-50%, -14px); }

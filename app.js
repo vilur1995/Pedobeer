@@ -12,6 +12,13 @@ const pettingMs = 1650;
 const healingMs = 1850;
 const sipMs = 1100;
 const playingMs = 2100;
+const joyRewardMs = 30000;
+const rewardCoins = 2;
+const wardrobe = {
+  bandana: { name: 'Бандана', price: 4 },
+  scarf: { name: 'Шарф', price: 8 },
+  hat: { name: 'Панама', price: 12 }
+};
 const actions = {
   pet: { delta: [0, 0, 14, 0], message: 'Довольно зажмурился.' },
   play: { delta: [-6, -8, 20, 0], message: 'Поймал мячик и весело подпрыгнул.' },
@@ -36,9 +43,11 @@ const clamp = n => Math.max(0, Math.min(100, n));
 const sleepGoal = energy => clamp(energy + sleepGain);
 const nameField = get('pet-name');
 const actor = get('pet-sprite');
+const actorFigure = get('pet-figure');
 const meters = [...get('stats').querySelectorAll('progress')];
 const careButtons = [...get('keys').querySelectorAll('button')];
 const sleepButton = careButtons.find(button => button.dataset.action === 'sleep');
+const wardrobeItems = [...get('wardrobe-items').querySelectorAll('button')];
 const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
 const spriteSources = Object.fromEntries(
   Object.values(moods).map(m => [m.sprite, 'assets/' + m.sprite + '.png'])
@@ -52,11 +61,15 @@ function readState() {
     const values = saved.values.map(clamp);
     const sleepTarget = Number.isFinite(saved.sleepTarget) ? clamp(saved.sleepTarget) : sleepGoal(values[1]);
     const sleeping = Number.isFinite(saved.sleepUpdatedAt) && saved.sleepUpdatedAt > 0 && sleepTarget > values[1];
+    const owned = Array.isArray(saved.owned) ? [...new Set(saved.owned.filter(item => Object.hasOwn(wardrobe,item)))] : [];
     return {
       name: saved.name, values,
       sleepUpdatedAt: sleeping ? saved.sleepUpdatedAt : null,
       sleepTarget: sleeping ? sleepTarget : null,
       games: Number.isSafeInteger(saved.games) && saved.games > 0 ? saved.games : 0,
+      coins: Number.isSafeInteger(saved.coins) && saved.coins >= 0 ? saved.coins : 0,
+      owned, outfit: owned.includes(saved.outfit) ? saved.outfit : null,
+      lastCoinAt: Number.isFinite(saved.lastCoinAt) && saved.lastCoinAt > 0 ? saved.lastCoinAt : null,
       events: Array.isArray(saved.events) ? saved.events.filter(event =>
         typeof event?.text === 'string' && Number.isFinite(event.time) && Math.abs(event.time) <= 8.64e15
       ).slice(0, 15) : []
@@ -69,6 +82,11 @@ let nextDecayAt = Date.now() + decayStepMs;
 let careEffect = null;
 let careEffectTimer;
 let healingRevealTimer;
+let joyElapsed = 0;
+let lastJoyTick = null;
+let coinAnimationTimer;
+let selectedOutfit = state?.outfit ?? 'bandana';
+let previewing = true;
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
@@ -96,6 +114,104 @@ function moodFor([food, energy, happiness, health]) {
   return happiness >= 85 ? 'joy' : 'ok';
 }
 
+function renderWallet() {
+  const count = String(state.coins);
+  if (get('coin-count').textContent !== count) {
+    get('coin-count').textContent = count;
+    get('wallet').setAttribute('aria-label', 'Гардероб, монеты: ' + count);
+  }
+}
+
+function awardCoins(now) {
+  const current = readState();
+  const last = current?.lastCoinAt ?? state.lastCoinAt;
+  if (last !== null && now - last < joyRewardMs) return;
+  state.coins = Math.min(Number.MAX_SAFE_INTEGER, (current?.coins ?? state.coins) + rewardCoins);
+  state.lastCoinAt = now;
+  record('За радость Мишка получил 2 монеты.');
+  save();
+  renderWallet();
+  get('coin-feedback').textContent = 'Получено 2 монеты. Всего ' + state.coins + '.';
+  if (location.hash === '#wardrobe') renderWardrobe();
+  if (location.hash === '#journal') renderJournal();
+  if (get('home').hidden) return;
+  const scene = get('home-scene');
+  scene.classList.remove('coin-award');
+  void scene.offsetWidth;
+  scene.classList.add('coin-award');
+  clearTimeout(coinAnimationTimer);
+  coinAnimationTimer = setTimeout(() => scene.classList.remove('coin-award'), 1300);
+}
+
+function trackJoy(now = Date.now()) {
+  const joyful = state && state.sleepUpdatedAt === null && moodFor(state.values) === 'joy';
+  const goal = get('joy-goal');
+  goal.hidden = !joyful;
+  if (!joyful) joyElapsed = 0;
+  if (!joyful || document.hidden) {
+    lastJoyTick = null;
+    return;
+  }
+  if (lastJoyTick !== null) joyElapsed += Math.min(joyRewardMs, Math.max(0, now - lastJoyTick));
+  lastJoyTick = now;
+  if (joyElapsed >= joyRewardMs) {
+    joyElapsed %= joyRewardMs;
+    awardCoins(now);
+  }
+  get('joy-progress').value = joyElapsed / 1000;
+  const seconds = Math.ceil((joyRewardMs - joyElapsed) / 1000) + ' сек.';
+  if (get('joy-seconds').textContent !== seconds) get('joy-seconds').textContent = seconds;
+}
+
+function renderWardrobe() {
+  const item = wardrobe[selectedOutfit];
+  const owned = state.owned.includes(selectedOutfit);
+  const wearing = state.outfit === selectedOutfit;
+  const missing = Math.max(0, item.price - state.coins);
+  get('fitting-outfit').dataset.outfit = previewing ? selectedOutfit : state.outfit ?? '';
+  for (const card of wardrobeItems) {
+    const key = card.dataset.preview;
+    card.setAttribute('aria-pressed', String(key === selectedOutfit));
+    const status = card.querySelector('small');
+    status.textContent = key === state.outfit ? 'Надето' : state.owned.includes(key) ? 'Куплено' : coinLabel(wardrobe[key].price);
+  }
+  const button = get('wardrobe-action');
+  button.textContent = wearing ? 'Снять' : owned ? 'Надеть' : 'Купить за ' + coinLabel(item.price);
+  button.disabled = !owned && missing > 0;
+  const note = wearing ? 'Мишка носит эту вещь.' : owned ? 'Эта вещь уже у тебя.' :
+    missing === 1 ? 'Нужна ещё 1 монета.' : missing ? 'Нужно ещё ' + coinLabel(missing) + '.' : 'После покупки вещь сразу будет на Мишке.';
+  if (get('wardrobe-note').textContent !== note) get('wardrobe-note').textContent = note;
+}
+
+function coinLabel(number) {
+  if (number === 1) return '1 монета';
+  return number + (number >= 2 && number <= 4 ? ' монеты' : ' монет');
+}
+
+get('wardrobe-action').addEventListener('click', () => {
+  if (!state || location.hash !== '#wardrobe') return;
+  state = readState() ?? state;
+  const item = wardrobe[selectedOutfit];
+  if (state.outfit === selectedOutfit) {
+    state.outfit = null;
+    previewing = false;
+  } else {
+    if (!state.owned.includes(selectedOutfit)) {
+      if (state.coins < item.price) {
+        route();
+        return;
+      }
+      state.coins -= item.price;
+      state.owned.push(selectedOutfit);
+      record('В гардеробе появилась новая вещь — ' + item.name.toLowerCase() + '.');
+    }
+    state.outfit = selectedOutfit;
+    previewing = true;
+  }
+  save();
+  route();
+});
+
 function renderHome() {
   const sleeping = state.sleepUpdatedAt !== null;
   const id = sleeping ? 'sleeping' : careEffect?.mood ?? moodFor(state.values);
@@ -103,6 +219,7 @@ function renderHome() {
   get('home-scene').dataset.mood = get('home').dataset.mood = id;
   if (actor.getAttribute('src') !== spriteSources[mood.sprite]) actor.src = spriteSources[mood.sprite];
   actor.alt = mood.alt;
+  get('pet-outfit').dataset.outfit = state.outfit ?? '';
   get('mood-icon').className = 'pixel-icon pixel-' + mood.icon;
   get('pet-title').textContent = state.name;
   get('mood-name').textContent = mood.name;
@@ -130,6 +247,7 @@ function renderHome() {
 }
 
 function renderJournal() {
+  get('dance-outfit').dataset.outfit = state.outfit ?? '';
   get('journal-meta').textContent = state.name.toLocaleUpperCase('ru-RU') + ' · ДЕНЬ 01';
   const remaining = Math.max(0, 3 - state.games);
   get('unlock').textContent = remaining === 0 ? 'Трюк открыт · 3/3' :
@@ -150,16 +268,23 @@ function renderJournal() {
 }
 
 function route() {
-  const journal = !!state && location.hash === '#journal';
+  const screen = !state ? 'welcome' : location.hash === '#wardrobe' ? 'wardrobe' : location.hash === '#journal' ? 'journal' : 'home';
   get('welcome').hidden = get('step').hidden = !!state;
-  get('nav').hidden = !state;
-  get('home').hidden = get('keys').hidden = !state || journal;
-  get('journal').hidden = !journal;
-  get('home-link').toggleAttribute('aria-current', !!state && !journal);
-  get('journal-link').toggleAttribute('aria-current', journal);
-  if (state) get(journal ? 'journal-link' : 'home-link').setAttribute('aria-current', 'page');
-  if (journal) renderJournal();
-  else if (state) renderHome();
+  get('nav').hidden = get('wallet').hidden = !state;
+  get('home').hidden = get('keys').hidden = screen !== 'home';
+  get('journal').hidden = screen !== 'journal';
+  get('wardrobe').hidden = screen !== 'wardrobe';
+  for (const id of ['home','journal','wardrobe']) {
+    const link = get(id + '-link');
+    link.toggleAttribute('aria-current', screen === id);
+    if (screen === id) link.setAttribute('aria-current', 'page');
+  }
+  if (!state) return;
+  renderWallet();
+  if (screen === 'journal') renderJournal();
+  if (screen === 'wardrobe') renderWardrobe();
+  if (screen === 'home') renderHome();
+  trackJoy();
 }
 
 nameField.addEventListener('input', updateName);
@@ -167,7 +292,8 @@ get('naming').addEventListener('submit', event => {
   event.preventDefault();
   const name = updateName();
   if (!name || state) return;
-  state = { name, values: [...initialValues], games: 0, events: [], sleepUpdatedAt: null, sleepTarget: null };
+  state = { name, values: [...initialValues], games: 0, events: [], sleepUpdatedAt: null, sleepTarget: null,
+    coins: 0, owned: [], outfit: null, lastCoinAt: null };
   nextDecayAt = Date.now() + decayStepMs;
   record('Поселился у тебя.');
   save();
@@ -196,7 +322,7 @@ function showCareEffect(mood, duration, gain = 0) {
   clearCareEffect();
   clearTimeout(noticeTimer);
   clearTimeout(reactionTimer);
-  actor.classList.remove('react');
+  actorFigure.classList.remove('react');
   if (replay) {
     const scene = get('home-scene');
     delete scene.dataset.mood;
@@ -244,8 +370,16 @@ function startSleep() {
 }
 
 document.addEventListener('click', event => {
+  const preview = event.target.closest('[data-preview]')?.dataset.preview;
+  if (state && location.hash === '#wardrobe' && Object.hasOwn(wardrobe,preview)) {
+    selectedOutfit = preview;
+    previewing = true;
+    renderWardrobe();
+    return;
+  }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!state || state.sleepUpdatedAt !== null) return;
+  trackJoy();
   if (action === 'sleep') {
     startSleep();
     return;
@@ -287,14 +421,15 @@ document.addEventListener('click', event => {
   } else {
     get('action-feedback').textContent = message;
     clearTimeout(reactionTimer);
-    actor.classList.add('react');
-    reactionTimer = setTimeout(() => actor.classList.remove('react'), 280);
+    actorFigure.classList.add('react');
+    reactionTimer = setTimeout(() => actorFigure.classList.remove('react'), 280);
   }
   route();
 });
 
 function tick(now = Date.now()) {
   if (!state) return;
+  trackJoy(now);
   if (state.sleepUpdatedAt !== null) {
     if (now < state.sleepUpdatedAt) {
       state.sleepUpdatedAt = now;
@@ -314,7 +449,7 @@ function tick(now = Date.now()) {
       state.sleepUpdatedAt += steps * sleepStepMs;
     }
     save();
-    if (woke || location.hash !== '#journal') route();
+    if (woke || !get('home').hidden) route();
     return;
   }
   if (document.hidden || now < nextDecayAt) return;
@@ -325,10 +460,15 @@ function tick(now = Date.now()) {
   if (next.every((value, index) => value === state.values[index])) return;
   state.values = next;
   save();
-  if (location.hash !== '#journal') renderHome();
+  trackJoy(now);
+  if (!get('home').hidden) renderHome();
 }
 
 window.addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => {
+  lastJoyTick = null;
+  trackJoy();
+});
 window.addEventListener('storage', event => {
   if (event.key !== storageKey) return;
   const wasSleeping = state && state.sleepUpdatedAt !== null;
