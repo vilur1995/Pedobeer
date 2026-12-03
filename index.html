@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201727">
+  <title>TAMA-90 · Медвежонок</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="device">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="TAMA‑90, домой">TAMA–90</a>
+      <span class="step" id="step">ЗНАКОМСТВО</span>
+      <nav id="nav" aria-label="Экраны" hidden>
+        <a id="home-link" href="#home">Дом</a>
+        <a id="journal-link" href="#journal">Дневник</a>
+      </nav>
+    </header>
+    <div class="shell">
+      <div class="plate"><span>КАРМАННЫЙ ПИТОМЕЦ</span><span class="vents" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <section id="welcome" class="lcd onboarding">
+        <p class="eyebrow">ПЕРВОЕ ЗНАКОМСТВО</p>
+        <div class="scene" data-mood="ok" aria-hidden="true">
+          <span class="scene-backdrop"></span><span class="scene-shadow"></span>
+          <img class="bear" src="assets/bear.png" alt="">
+          <span class="scene-mark"><b class="pixel-icon pixel-spark"></b></span>
+        </div>
+        <h1>Как его зовут?</h1>
+        <p class="intro">Дай медвежонку имя.</p>
+        <form id="naming" novalidate>
+          <label for="pet-name">Имя</label>
+          <input id="pet-name" name="petName" placeholder="Например, Миша" aria-describedby="name-hint" autocomplete="off" spellcheck="false">
+          <p id="name-hint" class="hint" aria-live="polite">От 1 до 20 символов.</p>
+          <button type="submit" id="start" class="key key-yellow" disabled>Начать</button>
+        </form>
+      </section>
+      <section id="home" class="lcd home" hidden>
+        <p id="pet-meta" class="pet-meta">ДЕНЬ 01 · ДЕТЁНЫШ</p>
+        <div id="home-scene" class="scene" data-mood="ok">
+          <span class="scene-backdrop"></span><span class="scene-shadow"></span>
+          <img id="pet-sprite" class="bear" src="assets/bear.png" alt="">
+          <span class="scene-mark" aria-hidden="true"><b id="mood-icon" class="pixel-icon pixel-spark"></b></span>
+          <span class="pet-hand" aria-hidden="true"><i></i></span>
+          <span class="pet-heart pixel-icon pixel-heart" aria-hidden="true"></span>
+          <span class="syrup-spoon" aria-hidden="true"><i></i></span>
+          <span class="healing-plus pixel-icon pixel-cross" aria-hidden="true"></span>
+          <span class="play-ball" aria-hidden="true"></span>
+          <span id="play-gain" class="play-gain" aria-hidden="true" hidden></span>
+        </div>
+        <h1 id="pet-title">Медвежонок</h1>
+        <div class="status">
+          <p id="mood-name" class="mood-label"></p>
+          <p id="mood-line" class="mood-line" aria-live="polite"></p>
+        </div>
+        <div id="stats" class="stats">
+          <div class="stat"><label for="food">Сытость</label><progress id="food" max="100"></progress><output for="food"></output></div>
+          <div class="stat"><label for="energy">Сон</label><progress id="energy" max="100"></progress><output for="energy"></output></div>
+          <div class="stat"><label for="happiness">Счастье</label><progress id="happiness" max="100"></progress><output for="happiness"></output></div>
+          <div class="stat"><label for="health">Здоровье</label><progress id="health" max="100"></progress><output for="health"></output></div>
+        </div>
+        <p class="sr-only" id="action-feedback" aria-live="polite"></p>
+      </section>
+      <div class="keys" id="keys" hidden>
+        <button type="button" class="key key-yellow" data-action="feed">Кормить</button>
+        <button type="button" class="key key-pink" data-action="pet">Гладить</button>
+        <button type="button" class="key key-blue" data-action="play">Играть</button>
+        <button type="button" class="key key-lavender" data-action="sleep">Спать</button>
+        <button type="button" class="key key-mint" data-action="heal">Лечить</button>
+      </div>
+      <section id="journal" class="lcd journal" hidden>
+        <p id="journal-meta" class="pet-meta"></p>
+        <h1>Дневник</h1>
+        <div class="trick-card">
+          <h2>Медвежий танец</h2>
+          <p id="unlock"></p>
+          <progress id="trick-progress" aria-label="Прогресс до открытия трюка" max="3" value="0"></progress>
+        </div>
+        <button id="trick" type="button" class="key key-lavender" data-action="trick" disabled>Показать трюк</button>
+        <div id="dance" class="dance" hidden>
+          <img src="assets/joy.png" alt="">
+          <p id="trick-notice" aria-live="polite"></p>
+        </div>
+        <h2>Последние события</h2>
+        <ol id="events" class="events"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
