@@ -15,6 +15,7 @@ const playingMs = 2100;
 const joyRewardMs = 30000;
 const rewardCoins = 2;
 const firstFlyWaveMs = 18000;
+const flyLandingMs = 350;
 const flyDeadlineMs = 7000;
 const flyBite = 5;
 const wardrobe = {
@@ -157,6 +158,7 @@ function tickFlies(now) {
     nextFlyIn -= elapsed;
     if (nextFlyIn > 0) return;
     flyTimeLeft = flyDeadlineMs;
+    get('home-scene').style.setProperty('--fly-progress', '0');
     for (const [id, button] of flyButtons) {
       activeFlies.add(id);
       button.hidden = false;
@@ -165,6 +167,8 @@ function tickFlies(now) {
     return;
   }
   flyTimeLeft -= elapsed;
+  const progress = (flyDeadlineMs - flyTimeLeft) / (flyDeadlineMs - flyLandingMs);
+  get('home-scene').style.setProperty('--fly-progress', String(Math.min(1, progress)));
   if (flyTimeLeft > 0) return;
   const missed = activeFlies.size;
   const lost = missed * flyBite;

@@ -363,12 +363,23 @@ h2 { font-size: 18px; }
 [data-mood="eating"] .bear-figure, [data-mood="healing"] .bear-figure, [data-mood="petting"] .bear-figure, [data-mood="playing"] .bear-figure { --hat-y: 8%; --neck-y: 43%; --outfit-scale: .85; }
 [data-mood="joy"] .bear-figure { --hat-y: 10%; --neck-y: 41%; --outfit-scale: .85; }
 .fly {
+  --fly-target-y: calc(100% - var(--sprite-bottom) - var(--sprite-h) * .64);
   position: absolute; z-index: 4; width: 44px; height: 44px; padding: 0;
+  left: calc(var(--fly-start-x) + (var(--fly-target-x) - var(--fly-start-x)) * var(--fly-progress, 0));
+  top: calc(var(--fly-start-y) + (var(--fly-target-y) - var(--fly-start-y)) * var(--fly-progress, 0));
+  transform: translate(-50%, -50%);
+  transition: left 160ms linear, top 160ms linear;
   border: 0; border-radius: 50%; background: #f3ffca4d; cursor: crosshair;
-  animation: fly-drift 1.15s ease-in-out infinite alternate;
 }
-.fly-left { left: 3%; top: 24%; }
-.fly-right { right: 3%; top: 47%; animation-direction: alternate-reverse; animation-duration: 1.4s; }
+.fly-left {
+  --fly-start-x: 24px; --fly-start-y: 29%;
+  --fly-target-x: calc(50% - var(--sprite-w) * .23);
+}
+.fly-right {
+  --fly-start-x: calc(100% - 24px); --fly-start-y: 60%;
+  --fly-target-x: calc(50% + var(--sprite-w) * .23);
+  --fly-target-y: calc(100% - var(--sprite-bottom) - var(--sprite-h) * .43);
+}
 .fly:hover, .fly:focus-visible { background: #f3ffcacc; }
 .fly span {
   position: absolute; inset: 9px; background: #2d3020;
@@ -380,7 +391,6 @@ h2 { font-size: 18px; }
 }
 .fly span::before { left: 6%; }
 .fly span::after { right: 6%; }
-@keyframes fly-drift { from { transform: translate(-2px, -7px); } to { transform: translate(7px, 6px); } }
 @keyframes fly-wings { 50% { transform: scaleY(.4); } }
 .fly-alert {
   margin-top: 8px; padding: 5px 7px; border: 1px solid #99502f; border-radius: 6px;
@@ -406,7 +416,8 @@ h2 { font-size: 18px; }
   [data-mood="petting"] .pet-hand, [data-mood="petting"] .pet-heart,
   [data-mood="healing"] .bear-figure, [data-mood="healing"] .syrup-spoon, [data-mood="healing"] .healing-plus,
   [data-mood="playing"] .bear-figure, [data-mood="playing"] .scene-shadow, [data-mood="playing"] .play-ball,
-  [data-mood="playing"] .play-gain, .coin-award .coin-pop > *, .fly, .fly span::before, .fly span::after { animation: none; }
+  [data-mood="playing"] .play-gain, .coin-award .coin-pop > *, .fly span::before, .fly span::after { animation: none; }
+  .fly { transition: none; }
   [data-mood="petting"] .pet-hand { transform: translate(4px, 8px); }
   [data-mood="playing"] .play-ball { transform: translateY(var(--ball-catch)); }
   [data-mood="playing"] .play-gain { transform: translate(-50%, -14px); }
